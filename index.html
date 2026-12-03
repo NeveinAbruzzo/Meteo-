@@ -1300,50 +1300,52 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
 </script>
 
 
-<div id="snow-widget" style="max-width: 400px; font-family: sans-serif; border: 1px solid #ddd; padding: 15px; border-radius: 8px; margin: 20px auto; text-align: center;">
-  <h3 style="margin-top: 0;">Stato Neve - Pescocostanzo</h3>
-  
-  <!-- Box stato rilevato automaticamente -->
-  <div id="snow-status" style="padding: 15px; border-radius: 6px; background: #f0f4f8; margin-bottom: 12px;">
-    Caricamento stato...
-  </div>
-
-  <!-- Pulsante segnalazione manuale -->
-  <a id="report-btn" href="#" target="_blank" style="display: inline-block; padding: 8px 14px; background: #0066cc; color: white; text-decoration: none; border-radius: 5px; font-size: 14px;">
-    ❄️ Segnala neve in corso
-  </a>
-</div>
-
 <script>
-  const GITHUB_USER = "Progetto-pilota";
-  const GITHUB_REPO = "Meteo-";
+    async function caricaDatiNeve() {
+      const contenitore = document.getElementById('contenitore-meteo');
 
-  async function loadSnowStatus() {
-    try {
-      const res = await fetch(`./status.js?t=${Date.now()}`);
-      const data = await res.json();
-      
-      const statusBox = document.getElementById("snow-status");
-      if (data.snow) {
-        statusBox.style.background = "#d1e7dd";
-        statusBox.style.color = "#0f5132";
-        statusBox.innerHTML = `<strong style="font-size: 18px;">❄️ NEVE IN CORSO!</strong><br><p style="margin: 8px 0;">${data.details}</p><small>Aggiornato al: ${data.last_check}</small>`;
-      } else {
-        statusBox.style.background = "#f8f9fa";
-        statusBox.style.color = "#333";
-        statusBox.innerHTML = `<strong style="font-size: 18px;">☀️ Nessuna nevicata</strong><br><p style="margin: 8px 0;">${data.details}</p><small>Aggiornato al: ${data.last_check}</small>`;
+      try {
+        // Aggiunge ?t=... per evitare che il browser mostri una versione vecchia salvata in cache
+        const risposta = await fetch('dati.json?t=' + new Date().getTime());
+        const listaLocalita = await risposta.json();
+
+        contenitore.innerHTML = ''; // Pulisce la scritta "Caricamento..."
+
+        listaLocalita.forEach(item => {
+          // Gestisce eventuali errori di caricamento della singola webcam
+          if (item.errore) {
+            contenitore.innerHTML += `
+              <div class="card neve-no">
+                <h3>${item.localita}</h3>
+                <p>Webcam non raggiungibile al momento.</p>
+              </div>`;
+            return;
+          }
+
+          const staNevicando = item.snow === true;
+          const classeCard = staNevicando ? 'neve-si' : 'neve-no';
+          const badge = staNevicando 
+            ? '<span class="badge badge-si">❄️ STA NEVICANDO</span>' 
+            : '<span class="badge badge-no">☁️ Nessuna nevicata</span>';
+
+          contenitore.innerHTML += `
+            <div class="card ${classeCard}">
+              <h3>${item.localita}</h3>
+              ${badge}
+              <p>${item.details}</p>
+              <div class="ora">Aggiornato alle: ${item.aggiornamento}</div>
+            </div>
+          `;
+        });
+
+      } catch (errore) {
+        contenitore.innerHTML = '<p>Errore nel caricamento del file dati.json.</p>';
       }
-    } catch (e) {
-      document.getElementById("snow-status").innerText = "In attesa del primo rilevamento.";
     }
-  }
 
-  const issueTitle = encodeURIComponent("Segnalazione Neve - Pescocostanzo");
-  const issueBody = encodeURIComponent("Segnalo che in questo momento sta nevicando nella località.");
-  document.getElementById("report-btn").href = `https://github.com{GITHUB_USER}/${GITHUB_REPO}/issues/new?title=${issueTitle}&body=${issueBody}`;
-
-  loadSnowStatus();
-</script>
+    // Avvia la funzione appena la pagina è pronta
+    caricaDatiNeve();
+  </script>
 
 
   
