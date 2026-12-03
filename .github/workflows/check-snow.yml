@@ -22,7 +22,7 @@ jobs:
           playwright install chromium
       - name: Analizza webcam Pescocostanzo
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY: ${{ AQ.Ab8RN6KrovXwgFKm2JLgXTidHCiiUkTEZXVOKpVfZc6JEyv78g }}
         run: python check-snow.py
       - name: Aggiorna stato nel sito
         run: |
