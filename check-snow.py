@@ -5,55 +5,75 @@ from playwright.sync_api import sync_playwright
 from google import genai
 from PIL import Image
 
-# 1. Apre la pagina reale con un browser invisibile e scatta lo screenshot
-PAGE_URL = "https://www.skylinewebcams.com/en/webcam/iceland/greater-reykjavik/reykjavik/hallgrimskirkja-church.html"
+# 1. Definisci qui le tue 5 località
+LOCALITA = [
+    {"nome": "Reykjavik", "url": "https://www.skylinewebcams.com/en/webcam/iceland/greater-reykjavik/reykjavik/hallgrimskirkja-church.html"},
+    {"nome": "Pescocostanzo", "url": "URL_WEBCAM_2"},
+    {"nome": "Roccaraso", "url": "URL_WEBCAM_3"},
+    {"nome": "Ovindoli", "url": "URL_WEBCAM_4"},
+    {"nome": "Campo Imperatore", "url": "URL_WEBCAM_5"}
+]
+
+client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+risultati = []
 
 with sync_playwright() as p:
+    # Apriamo il browser UNA sola volta per risparmiare tempo e memoria
     browser = p.chromium.launch(headless=True)
     page = browser.new_page(viewport={"width": 1280, "height": 800})
-    page.goto(PAGE_URL, timeout=30000)
-    page.wait_for_timeout(3000)
 
-    # 1. Chiude l'eventuale banner dei cookie (se presente)
-    try:
-        page.locator("button:has-text('Accetta'), button:has-text('Accept'), .fc-cta-consent").first.click(timeout=2000)
-    except:
-        pass
+    for luogo in LOCALITA:
+        nome = luogo["nome"]
+        url = luogo["url"]
+        print(f"Controllo {nome}...")
 
-    # 2. Simula un clic al centro del player video per avviare lo streaming
-    try:
-        page.locator("#webcam, .webcam-container, video").first.click(timeout=3000)
-    except:
-        # Se non trova il contenitore specifico, clicca al centro dello schermo
-        page.mouse.click(640, 400)
+        try:
+            page.goto(url, timeout=30000)
+            page.wait_for_timeout(3000)
 
-    # 3. Aspetta 6 secondi che lo streaming parta davvero prima dello screenshot
-    page.wait_for_timeout(6000)
-    page.screenshot(path="webcam.png")
+            # Chiude eventuali cookie (di solito serve solo alla prima pagina)
+            try:
+                page.locator("button:has-text('Accetta'), button:has-text('Accept'), .fc-cta-consent").first.click(timeout=2000)
+            except:
+                pass
+
+            # Avvia il player video
+            try:
+                page.locator("#webcam, .webcam-container, video").first.click(timeout=3000)
+            except:
+                page.mouse.click(640, 400)
+
+            # Aspetta che parta lo streaming e scatta
+            page.wait_for_timeout(6000)
+            img_path = f"webcam_{nome.lower().replace(' ', '_')}.png"
+            page.screenshot(path=img_path)
+
+            # 2. Analisi AI dinamica per la località corrente
+            img = Image.open(img_path)
+            prompt = f"""
+            Guarda il riquadro del video live in questa schermata di una webcam a {nome}.
+            Rispondi SOLO con un oggetto JSON valido con questo formato esatto, senza markdown:
+            {{"snow": true/false, "details": "breve descrizione in italiano di max 10 parole"}}
+            Imposta "snow" su true SOLO se vedi fiocchi che cadono o neve fresca che si sta accumulando ora.
+            """
+
+            ai_response = client.models.generate_content(
+                model="gemini-2.5-flash-lite",
+                contents=[img, prompt]
+            )
+
+            # Pulisce e salva il risultato della singola località
+            testo_pulito = ai_response.text.strip().removeprefix("```json").removesuffix("```").strip()
+            dati_ai = json.loads(testo_pulito)
+            dati_ai["localita"] = nome
+            dati_ai["aggiornamento"] = datetime.now().strftime("%H:%M")
+            risultati.append(dati_ai)
+
+        except Exception as e:
+            risultati.append({"localita": nome, "errore": str(e)})
+
     browser.close()
 
-
-img = Image.open("webcam.png")
-
-# 2. Chiede all'AI se sta nevicando
-client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-prompt = """
-Guarda il riquadro del video live in questa schermata di una webcam a Pescocostanzo. 
-Rispondi SOLO con un oggetto JSON valido con questo formato esatto, senza markdown:
-{"snow": true/false, "details": "breve descrizione in italiano di max 10 parole"}
-Imposta "snow" su true SOLO se vedi fiocchi che cadono o neve fresca che si sta accumulando ora.
-"""
-
-ai_response = client.models.generate_content(
-    model="gemini-3.5-flash-lite"
-,
-    contents=[img, prompt]
-)
-
-# 3. Salva il risultato in status.js
-clean_text = ai_response.text.strip().removeprefix("```json").removesuffix("```").strip()
-result = json.loads(clean_text)
-result["last_check"] = datetime.now().strftime("%d/%m/%Y %H:%M")
-
-with open("status.js", "w", encoding="utf-8") as f:
-    json.dump(result, f, ensure_ascii=False, indent=2)
+# 3. Salva tutto nel file dati.json per leggerlo dal tuo index.html
+with open("dati.json", "w", encoding="utf-8") as f:
+    json.dump(risultati, f, ensure_ascii=False, indent=2)
