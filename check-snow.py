@@ -12,9 +12,26 @@ with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
     page = browser.new_page(viewport={"width": 1280, "height": 800})
     page.goto(PAGE_URL, timeout=30000)
-    page.wait_for_timeout(6000) # Aspetta 6 secondi che si carichi il video live
+    page.wait_for_timeout(3000)
+
+    # 1. Chiude l'eventuale banner dei cookie (se presente)
+    try:
+        page.locator("button:has-text('Accetta'), button:has-text('Accept'), .fc-cta-consent").first.click(timeout=2000)
+    except:
+        pass
+
+    # 2. Simula un clic al centro del player video per avviare lo streaming
+    try:
+        page.locator("#webcam, .webcam-container, video").first.click(timeout=3000)
+    except:
+        # Se non trova il contenitore specifico, clicca al centro dello schermo
+        page.mouse.click(640, 400)
+
+    # 3. Aspetta 6 secondi che lo streaming parta davvero prima dello screenshot
+    page.wait_for_timeout(6000)
     page.screenshot(path="webcam.png")
     browser.close()
+
 
 img = Image.open("webcam.png")
 
