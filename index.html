@@ -1320,7 +1320,7 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
 
   async function loadSnowStatus() {
     try {
-      const res = await fetch(`./data/status.json?t=${Date.now()}`);
+      const res = await fetch(`./status.js?t=${Date.now()}`);
       const data = await res.json();
       
       const statusBox = document.getElementById("snow-status");
