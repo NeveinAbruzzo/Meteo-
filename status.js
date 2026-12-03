@@ -1,5 +1,5 @@
 {
   "snow": false,
-  "details": "Cielo sereno, nessuna neve presente sulla piazza del Duomo.",
-  "last_check": "03/12/2026 09:39"
+  "details": "Impossibile determinare la presenza di neve a causa di un blocco YouTube.",
+  "last_check": "03/12/2026 10:36"
 }
