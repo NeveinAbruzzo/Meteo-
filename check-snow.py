@@ -6,7 +6,7 @@ from google import genai
 from PIL import Image
 
 # 1. Apre la pagina reale con un browser invisibile e scatta lo screenshot
-PAGE_URL = "https://www.skylinewebcams.com/it/webcam/iceland/greater-reykjavik/reykjavik/perlan.html"
+PAGE_URL = "https://www.skylinewebcams.com/en/webcam/iceland/greater-reykjavik/reykjavik/hallgrimskirkja-church.html"
 
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
