@@ -1306,7 +1306,7 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
 
       try {
         // Aggiunge ?t=... per evitare che il browser mostri una versione vecchia salvata in cache
-        const risposta = await fetch('dati.json?t=' + new Date().getTime());
+        const risposta = await fetch('status.js?t=' + new Date().getTime());
         const listaLocalita = await risposta.json();
 
         contenitore.innerHTML = ''; // Pulisce la scritta "Caricamento..."
