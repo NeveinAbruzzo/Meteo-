@@ -16,11 +16,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Installa librerie
-        run: pip install requests pillow google-genai
+      - name: Installa librerie e browser
+        run: |
+          pip install playwright pillow google-genai
+          playwright install chromium
       - name: Analizza webcam Pescocostanzo
         env:
-          WEBCAM_URL: ${{ secrets.WEBCAM_URL }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python check-snow.py
       - name: Aggiorna stato nel sito
@@ -30,4 +31,3 @@ jobs:
           git add status.js
           git commit -m "Aggiornamento stato neve" || exit 0
           git push
-
