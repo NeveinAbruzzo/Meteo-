@@ -1,26 +1,27 @@
 import os
 import json
-import requests
 from datetime import datetime
+from playwright.sync_api import sync_playwright
 from google import genai
 from PIL import Image
-from io import BytesIO
 
-# 1. Scarica l'immagine simulando la visita dalla pagina ufficiale di SkylineWebcams
-WEBCAM_URL = "https://skylinewebcams.com"
-headers = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-    "Referer": "https://skylinewebcams.com"
-}
-response = requests.get(WEBCAM_URL, headers=headers, timeout=15)
-response.raise_for_status()
+# 1. Apre la pagina reale con un browser invisibile e scatta lo screenshot
+PAGE_URL = "https://skylinewebcams.com"
 
-img = Image.open(BytesIO(response.content))
+with sync_playwright() as p:
+    browser = p.chromium.launch(headless=True)
+    page = browser.new_page(viewport={"width": 1280, "height": 800})
+    page.goto(PAGE_URL, timeout=30000)
+    page.wait_for_timeout(6000) # Aspetta 6 secondi che si carichi il video live
+    page.screenshot(path="webcam.png")
+    browser.close()
+
+img = Image.open("webcam.png")
 
 # 2. Chiede all'AI se sta nevicando
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 prompt = """
-Guarda questa immagine di una webcam meteo a Pescocostanzo. 
+Guarda il riquadro del video live in questa schermata di una webcam a Pescocostanzo. 
 Rispondi SOLO con un oggetto JSON valido con questo formato esatto, senza markdown:
 {"snow": true/false, "details": "breve descrizione in italiano di max 10 parole"}
 Imposta "snow" su true SOLO se vedi fiocchi che cadono o neve fresca che si sta accumulando ora.
