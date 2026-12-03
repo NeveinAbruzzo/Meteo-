@@ -1,6 +1,5 @@
 {
   "snow": false,
-  "last_check": "In attesa di controllo...",
-  "details": "Nessuna precipitazione rilevata."
+  "details": "La fontana di Trevi a Roma con turisti presenti",
+  "last_check": "03/12/2026 09:06"
 }
-
