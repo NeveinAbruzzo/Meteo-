@@ -1300,28 +1300,17 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
 </script>
 
 
-<div id="snow-widget" style="max-width: 500px; font-family: sans-serif; border: 1px solid #ddd; padding: 15px; border-radius: 8px; margin: 20px auto;">
-  <h3>Monitoraggio Neve Live - Pescocostanzo</h3>
+<div id="snow-widget" style="max-width: 400px; font-family: sans-serif; border: 1px solid #ddd; padding: 15px; border-radius: 8px; margin: 20px auto; text-align: center;">
+  <h3 style="margin-top: 0;">Stato Neve - Pescocostanzo</h3>
   
-  <!-- Player Webcam YouTube Responsive -->
-  <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 6px; margin-bottom: 12px; background: #000;">
-    <iframe 
-      src="https://www.skylinewebcams.com/it/webcam/italia/abruzzo/laquila/pescocostanzo.html" 
-      title="Webcam Live"
-      style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;" 
-      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-      allowfullscreen>
-    </iframe>
-  </div>
-  
-  <!-- Stato rilevato dal file status.json -->
-  <div id="snow-status" style="padding: 10px; border-radius: 6px; background: #f0f4f8; margin-bottom: 12px;">
+  <!-- Box stato rilevato automaticamente -->
+  <div id="snow-status" style="padding: 15px; border-radius: 6px; background: #f0f4f8; margin-bottom: 12px;">
     Caricamento stato...
   </div>
 
-  <!-- Pulsante segnalazione manuale via GitHub Issues -->
-  <a id="report-btn" href="#" target="_blank" style="display: inline-block; padding: 10px 15px; background: #0066cc; color: white; text-decoration: none; border-radius: 5px; font-weight: bold;">
-    ❄️ Vedi nevicare? Segnalalo ora
+  <!-- Pulsante segnalazione manuale -->
+  <a id="report-btn" href="#" target="_blank" style="display: inline-block; padding: 8px 14px; background: #0066cc; color: white; text-decoration: none; border-radius: 5px; font-size: 14px;">
+    ❄️ Segnala neve in corso
   </a>
 </div>
 
@@ -1329,7 +1318,6 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
   const GITHUB_USER = "Progetto-pilota";
   const GITHUB_REPO = "Meteo-";
 
-  // 1. Legge lo stato dal file JSON del repository
   async function loadSnowStatus() {
     try {
       const res = await fetch(`./data/status.json?t=${Date.now()}`);
@@ -1338,19 +1326,20 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
       const statusBox = document.getElementById("snow-status");
       if (data.snow) {
         statusBox.style.background = "#d1e7dd";
-        statusBox.innerHTML = `<strong>❄️ NEVE IN CORSO!</strong><br>${data.details}<br><small>Ultimo controllo: ${data.last_check}</small>`;
+        statusBox.style.color = "#0f5132";
+        statusBox.innerHTML = `<strong style="font-size: 18px;">❄️ NEVE IN CORSO!</strong><br><p style="margin: 8px 0;">${data.details}</p><small>Aggiornato al: ${data.last_check}</small>`;
       } else {
         statusBox.style.background = "#f8f9fa";
-        statusBox.innerHTML = `<strong>☀️ Nessuna nevicata</strong><br>${data.details}<br><small>Ultimo controllo: ${data.last_check}</small>`;
+        statusBox.style.color = "#333";
+        statusBox.innerHTML = `<strong style="font-size: 18px;">☀️ Nessuna nevicata</strong><br><p style="margin: 8px 0;">${data.details}</p><small>Aggiornato al: ${data.last_check}</small>`;
       }
     } catch (e) {
-      document.getElementById("snow-status").innerText = "In attesa del primo controllo automatico.";
+      document.getElementById("snow-status").innerText = "In attesa del primo rilevamento.";
     }
   }
 
-  // 2. Configura il link per la segnalazione manuale sul tuo repo
-  const issueTitle = encodeURIComponent("Segnalazione Neve in corso - Pescocostanzo");
-  const issueBody = encodeURIComponent("Confermo che dalla webcam live si vede nevicare in questo momento.");
+  const issueTitle = encodeURIComponent("Segnalazione Neve - Pescocostanzo");
+  const issueBody = encodeURIComponent("Segnalo che in questo momento sta nevicando nella località.");
   document.getElementById("report-btn").href = `https://github.com{GITHUB_USER}/${GITHUB_REPO}/issues/new?title=${issueTitle}&body=${issueBody}`;
 
   loadSnowStatus();
