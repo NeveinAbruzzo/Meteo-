@@ -64,16 +64,16 @@ with sync_playwright() as p:
 
             # Pulisce e salva il risultato della singola località
             testo_pulito = ai_response.text.strip().removeprefix("```json").removesuffix("```").strip()
-            dati_ai = json.loads(testo_pulito)
-            dati_ai["localita"] = nome
-            dati_ai["aggiornamento"] = datetime.now().strftime("%H:%M")
-            risultati.append(dati_ai)
+            status_ai = json.loads(testo_pulito)
+            status_ai["localita"] = nome
+            status_ai["aggiornamento"] = datetime.now().strftime("%H:%M")
+            risultati.append(status_ai)
 
         except Exception as e:
             risultati.append({"localita": nome, "errore": str(e)})
 
     browser.close()
 
-# 3. Salva tutto nel file dati.json per leggerlo dal tuo index.html
-with open("dati.json", "w", encoding="utf-8") as f:
+# 3. Salva tutto nel file status.js per leggerlo dal tuo index.html
+with open("status.js", "w", encoding="utf-8") as f:
     json.dump(risultati, f, ensure_ascii=False, indent=2)
