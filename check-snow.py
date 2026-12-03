@@ -6,9 +6,12 @@ from google import genai
 from PIL import Image
 from io import BytesIO
 
-# 1. Scarica l'immagine aggiornata da SkylineWebcams
+# 1. Scarica l'immagine simulando la visita dalla pagina ufficiale di SkylineWebcams
 WEBCAM_URL = "https://skylinewebcams.com"
-headers = {"User-Agent": "Mozilla/5.0"}
+headers = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "Referer": "https://skylinewebcams.com"
+}
 response = requests.get(WEBCAM_URL, headers=headers, timeout=15)
 response.raise_for_status()
 
