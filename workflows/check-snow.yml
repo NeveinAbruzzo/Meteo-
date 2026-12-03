@@ -1,34 +1,32 @@
-import os
-import json
-import requests
-from datetime import datetime
-from google import genai
-from PIL import Image
-from io import BytesIO
+name: Controllo Neve Webcam
 
-# 1. Scarica l'immagine dalla webcam
-WEBCAM_URL = os.environ["WEBCAM_URL"]
-response = requests.get(WEBCAM_URL, timeout=15)
-img = Image.open(BytesIO(response.content))
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
 
-# 2. Chiede all'AI se sta nevicando
-client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-prompt = """
-Guarda questa immagine di una webcam meteo. 
-Rispondi SOLO con un oggetto JSON valido con questo formato esatto, senza markdown:
-{"snow": true/false, "details": "breve descrizione in italiano di max 10 parole"}
-Imposta "snow" su true SOLO se vedi fiocchi che cadono o neve fresca che si sta accumulando ora.
-"""
+permissions:
+  contents: write
 
-ai_response = client.models.generate_content(
-    model="gemini-2.5-flash",
-    contents=[img, prompt]
-)
-
-# 3. Salva il risultato in data/status.json
-result = json.loads(ai_response.text.strip())
-result["last_check"] = datetime.now().strftime("%d/%m/%Y %H:%M")
-
-with open("data/status.json", "w", encoding="utf-8") as f:
-    json.dump(result, f, ensure_ascii=False, indent=2)
-
+jobs:
+  check-webcam:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Installa librerie
+        run: pip install requests pillow google-genai
+      - name: Analizza webcam Pescocostanzo
+        env:
+          WEBCAM_URL: ${{ secrets.WEBCAM_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/check_snow.py
+      - name: Aggiorna stato nel sito
+        run: |
+          git config user.name "SnowBot"
+          git config user.email "bot@://github.com"
+          git add data/status.json
+          git commit -m "Aggiornamento stato neve" || exit 0
+          git push
