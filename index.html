@@ -1300,32 +1300,38 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
 </script>
 
 
-<div id="snow-widget" style="max-width: 500px; font-family: sans-serif; border: 1px solid #ddd; padding: 15px; border-radius: 8px;">
-  <h3>Monitoraggio Neve Live</h3>
+<div id="snow-widget" style="max-width: 500px; font-family: sans-serif; border: 1px solid #ddd; padding: 15px; border-radius: 8px; margin: 20px auto;">
+  <h3>Monitoraggio Neve Live - Pescocostanzo</h3>
   
-  <!-- Immagine Webcam con auto-aggiornamento -->
-  <img id="webcam-img" src="INSERISCI_QUI_URL_WEBCAM" alt="Webcam località" style="width: 100%; border-radius: 6px; margin-bottom: 10px;">
+  <!-- Player Webcam YouTube Responsive -->
+  <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 6px; margin-bottom: 12px; background: #000;">
+    <iframe 
+      src="https://youtube.com" 
+      title="Webcam Live"
+      style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;" 
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+      allowfullscreen>
+    </iframe>
+  </div>
   
-  <!-- Stato rilevato -->
-  <div id="snow-status" style="padding: 10px; border-radius: 6px; background: #f0f4f8; margin-bottom: 10px;">
+  <!-- Stato rilevato dal file status.json -->
+  <div id="snow-status" style="padding: 10px; border-radius: 6px; background: #f0f4f8; margin-bottom: 12px;">
     Caricamento stato...
   </div>
 
   <!-- Pulsante segnalazione manuale via GitHub Issues -->
-  <a id="report-btn" href="#" target="_blank" style="display: inline-block; padding: 10px 15px; background: #0066cc; color: white; text-decoration: none; border-radius: 5px;">
+  <a id="report-btn" href="#" target="_blank" style="display: inline-block; padding: 10px 15px; background: #0066cc; color: white; text-decoration: none; border-radius: 5px; font-weight: bold;">
     ❄️ Vedi nevicare? Segnalalo ora
   </a>
 </div>
 
 <script>
-  const GITHUB_USER = "TUO_UTENTE_GITHUB";
-  const GITHUB_REPO = "NOME_TUO_REPO";
-  const WEBCAM_URL = "INSERISCI_QUI_URL_WEBCAM";
+  const GITHUB_USER = "Progetto-pilota";
+  const GITHUB_REPO = "Meteo-";
 
   // 1. Legge lo stato dal file JSON del repository
   async function loadSnowStatus() {
     try {
-      // Aggiunge il timestamp per evitare la cache del browser
       const res = await fetch(`./data/status.json?t=${Date.now()}`);
       const data = await res.json();
       
@@ -1338,29 +1344,17 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
         statusBox.innerHTML = `<strong>☀️ Nessuna nevicata</strong><br>${data.details}<br><small>Ultimo controllo: ${data.last_check}</small>`;
       }
     } catch (e) {
-      document.getElementById("snow-status").innerText = "Impossibile leggere lo stato attuale.";
+      document.getElementById("snow-status").innerText = "In attesa del primo controllo automatico.";
     }
   }
 
-  // 2. Aggiorna l'immagine della webcam ogni 60 secondi
-  setInterval(() => {
-    document.getElementById("webcam-img").src = `${WEBCAM_URL}?t=${Date.now()}`;
-  }, 60000);
-
-  // 3. Configura il link per la segnalazione manuale
-  const issueTitle = encodeURIComponent("Segnalazione Neve in corso!");
-  const issueBody = encodeURIComponent("Confermo che dalla webcam si vede nevicare in questo momento.");
+  // 2. Configura il link per la segnalazione manuale sul tuo repo
+  const issueTitle = encodeURIComponent("Segnalazione Neve in corso - Pescocostanzo");
+  const issueBody = encodeURIComponent("Confermo che dalla webcam live si vede nevicare in questo momento.");
   document.getElementById("report-btn").href = `https://github.com{GITHUB_USER}/${GITHUB_REPO}/issues/new?title=${issueTitle}&body=${issueBody}`;
 
   loadSnowStatus();
 </script>
-
-
-
-
-
-
-
 
 
   
