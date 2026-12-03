@@ -5,7 +5,7 @@ from datetime import datetime
 from google import genai
 from PIL import Image
 
-WEBCAM_URL = os.environ["WEBCAM_URL"]
+WEBCAM_URL = os.environ["https://www.skylinewebcams.com/it/webcam/italia/abruzzo/laquila/pescocostanzo.html"]
 
 # 1. Estrae l'URL del flusso video diretto tramite yt-dlp e salva un fotogramma con ffmpeg
 stream_url = subprocess.check_output(["yt-dlp", "-g", "-f", "best", WEBCAM_URL]).decode("utf-8").strip().split("\n")[0]
