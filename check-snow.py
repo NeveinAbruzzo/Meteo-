@@ -28,7 +28,8 @@ Imposta "snow" su true SOLO se vedi fiocchi che cadono o neve fresca che si sta 
 """
 
 ai_response = client.models.generate_content(
-    model="gemini-2.5-flash",
+    model="gemini-3.5-flash-lite"
+,
     contents=[img, prompt]
 )
 
