@@ -1,5 +1,5 @@
 {
   "snow": false,
-  "details": "La fontana di Trevi a Roma con turisti presenti",
-  "last_check": "03/12/2026 09:06"
+  "details": "Cielo sereno, nessuna neve presente sulla piazza del Duomo.",
+  "last_check": "03/12/2026 09:39"
 }
