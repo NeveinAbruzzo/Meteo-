@@ -28,7 +28,8 @@ jobs:
       - name: Aggiorna stato nel sito
         run: |
           git config user.name "SnowBot"
-          git config user.email "bot@://github.com"
+          git config user.email "actions@github.com"
           git add status.js
           git commit -m "Aggiornamento stato neve" || exit 0
+          git pull --rebase origin main
           git push
