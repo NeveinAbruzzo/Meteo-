@@ -58,8 +58,10 @@ with sync_playwright() as p:
             """
 
             ai_response = client.models.generate_content(
-                model="gemini-2.5-flash",
-                contents=[img, prompt]
+    model="gemini-3-flash-preview",
+    contents=[img, prompt]
+)
+
             )
 
             # Pulisce e salva il risultato della singola località
