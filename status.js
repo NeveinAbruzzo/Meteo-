@@ -1,5 +1,5 @@
 {
   "snow": false,
-  "details": "Nessuna neve visibile sul terreno buio.",
-  "last_check": "03/12/2026 10:42"
+  "details": "Immagine notturna o buia, nessuna neve visibile chiaramente.",
+  "last_check": "03/12/2026 11:50"
 }
