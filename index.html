@@ -669,6 +669,37 @@ img.site-logo {
   </span>
 </div>
 
+<!-- PANNELLO ALTEZZA NEVE AL SUOLO (ALTO SANGRO & DINTORNI) -->
+<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 14px 20px; margin: 15px auto; max-width: 1200px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); font-family: sans-serif;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #f1f5f9; padding-bottom: 8px;">
+    <strong style="color: #004e92; font-size: 15px; display: flex; align-items: center; gap: 6px;">
+      📏 ALTEZZA NEVE AL SUOLO (STIMA IN TEMPO REALE)
+    </strong>
+    <span style="font-size: 12px; color: #64748b;">Dati rilevati per quota</span>
+  </div>
+  
+  <div id="griglia-altezza-neve" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px;">
+    <div style="font-size: 13px; color: #64748b;">Caricamento dati neve...</div>
+  </div>
+</div>
+
+
+  
+
+<!-- BOX ALLERTA NEVE ROCCARASO (3 GIORNI) -->
+<div id="alert-neve-roccaraso" style="display: none; background: linear-gradient(90deg, #004e92 0%, #000428 100%); color: #ffffff; padding: 14px 20px; margin: 15px auto; max-width: 1200px; border-radius: 6px; border-left: 6px solid #38bdf8; box-shadow: 0 4px 6px rgba(0,0,0,0.1); font-family: sans-serif; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+  <div style="display: flex; align-items: center; gap: 12px;">
+    <span style="font-size: 24px;">❄️</span>
+    <div>
+      <strong style="font-size: 16px; display: block; letter-spacing: 0.3px;">ALLERTA PREVISIONE NEVE – ROCCARASO (PROSSIMI 3 GIORNI)</strong>
+      <span id="testo-alert-neve" style="font-size: 14px; color: #e0f2fe;">Verifica accumuli in corso...</span>
+    </div>
+  </div>
+  <span style="background-color: #38bdf8; color: #0f172a; font-weight: bold; font-size: 12px; padding: 4px 10px; border-radius: 20px; text-transform: uppercase;">
+    Previsione 72h
+  </span>
+</div>
+
 
 
   
@@ -1424,7 +1455,99 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
   controllaNeveRoccaraso();
 </script>
 
-  
+  <script>
+  // 1. CONTROLLO PREVISIONE NEVE 3 GIORNI ROCCARASO
+  async function controllaNeveRoccaraso() {
+    const url = "https://open-meteo.com";
+
+    try {
+      const response = await fetch(url);
+      const data = await response.json();
+      
+      const giorni = data.daily.time;
+      const accumuliNeve = data.daily.snowfall_sum;
+      
+      let totaleNeve = 0;
+      let dettagliGiorni = [];
+
+      for (let i = 0; i < giorni.length; i++) {
+        if (accumuliNeve[i] > 0) {
+          totaleNeve += accumuliNeve[i];
+          const partiData = giorni[i].split("-");
+          const dataFormattata = `${partiData[2]}/${partiData[1]}`;
+          dettagliGiorni.push(`${dataFormattata}: <b>${accumuliNeve[i]} cm</b>`);
+        }
+      }
+
+      const alertBox = document.getElementById("alert-neve-roccaraso");
+      const testoAlert = document.getElementById("testo-alert-neve");
+
+      if (totaleNeve > 0) {
+        testoAlert.innerHTML = `Previsti complessivamente <b>${totaleNeve.toFixed(1)} cm</b> di neve fresca (${dettagliGiorni.join(" • ")}).`;
+        alertBox.style.display = "flex";
+      } else {
+        alertBox.style.display = "none";
+      }
+    } catch (error) {
+      console.error("Errore nel recupero previsione neve:", error);
+    }
+  }
+
+  // 2. ALTEZZA NEVE AL SUOLO PER TUTTE LE LOCALITÀ E PISTE
+  async function caricaAltezzaNeve() {
+    const localita = [
+      { nome: "Roccaraso (Paese)", lat: 41.8486, lon: 14.0789, quota: 1236 },
+      { nome: "Pizzalto", lat: 41.8350, lon: 14.0450, quota: 1500 },
+      { nome: "Aremogna", lat: 41.8155, lon: 14.0220, quota: 1600 },
+      { nome: "Pallottieri", lat: 41.8080, lon: 14.0150, quota: 1850 },
+      { nome: "Pescocostanzo", lat: 41.8894, lon: 14.0650, quota: 1395 },
+      { nome: "Scanno", lat: 41.9033, lon: 13.8808, quota: 1050 },
+      { nome: "Pescasseroli", lat: 41.8075, lon: 13.7889, quota: 1167 }
+    ];
+
+    const lats = localita.map(l => l.lat).join(",");
+    const lons = localita.map(l => l.lon).join(",");
+    const quote = localita.map(l => l.quota).join(",");
+
+    const url = `https://open-meteo.com{lats}&longitude=${lons}&elevation=${quote}&current=snow_depth&timezone=Europe%2FRome`;
+
+    try {
+      const response = await fetch(url);
+      const data = await response.json();
+      
+      // Open-Meteo restituisce un array se si passano più coordinate
+      const risultati = Array.isArray(data) ? data : [data];
+      const griglia = document.getElementById("griglia-altezza-neve");
+      griglia.innerHTML = "";
+
+      risultati.forEach((item, index) => {
+        const loc = localita[index];
+        // snow_depth è restituito in metri, lo convertiamo in centimetri
+        const neveMetri = item.current ? item.current.snow_depth : 0;
+        const neveCm = Math.round((neveMetri || 0) * 100);
+        
+        const coloreValore = neveCm > 0 ? "#0284c7" : "#64748b";
+        const sfondoCard = neveCm > 0 ? "#f0f9ff" : "#f8fafc";
+
+        griglia.innerHTML += `
+          <div style="background: ${sfondoCard}; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 12px; text-align: center;">
+            <div style="font-weight: bold; font-size: 13px; color: #1e293b; margin-bottom: 2px;">${loc.nome}</div>
+            <div style="font-size: 11px; color: #64748b; margin-bottom: 6px;">${loc.quota} m s.l.m.</div>
+            <div style="font-size: 18px; font-weight: bold; color: ${coloreValore};">
+              ${neveCm > 0 ? neveCm + " cm" : "0 cm"}
+            </div>
+          </div>
+        `;
+      });
+    } catch (error) {
+      console.error("Errore nel recupero altezza neve:", error);
+    }
+  }
+
+  controllaNeveRoccaraso();
+  caricaAltezzaNeve();
+</script>
+
   
 </body>
 </html>
