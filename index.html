@@ -1665,6 +1665,53 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
   })();
 </script>
 
+<!-- STILE E LOGICA VOCE DI MENU ATTIVA -->
+<style>
+  /* Stile del tasto attivo nella barra blu */
+  nav a.voce-attiva,
+  header nav a.voce-attiva,
+  .navbar a.voce-attiva {
+    background-color: #0284c7 !important; /* Azzurro acceso che stacca dal blu scuro */
+    color: #ffffff !important;
+    border-bottom: 3px solid #38bdf8 !important;
+    border-radius: 4px 4px 0 0;
+  }
+</style>
+
+<script>
+  function evidenziaMenuAttivo() {
+    // Legge l'URL corrente (es. index.html, webcam.html oppure #bollettino)
+    const urlCorrente = window.location.href.toLowerCase();
+    const percorsoCorrente = window.location.pathname.toLowerCase();
+    
+    // Seleziona tutti i link della barra di navigazione blu
+    const linkMenu = document.querySelectorAll("nav a, header a");
+
+    linkMenu.forEach(function(link) {
+      const href = link.getAttribute("href");
+      if (!href || href === "#" || link.closest(".dropdown-menu")) return;
+
+      // Rimuove eventuali evidenziazioni precedenti
+      link.classList.remove("voce-attiva");
+
+      const hrefPulito = href.toLowerCase().replace("./", "");
+
+      // Caso 1: Siamo nella Home Page
+      if ((percorsoCorrente.endsWith("/") || percorsoCorrente.endsWith("index.html")) && 
+          (hrefPulito === "index.html" || hrefPulito === "./" || hrefPulito === "/" || hrefPulito === "#top")) {
+        link.classList.add("voce-attiva");
+      } 
+      // Caso 2: Siamo in un'altra pagina o sezione (es. webcam.html, #webcam, radar.html...)
+      else if (hrefPulito.length > 1 && urlCorrente.includes(hrefPulito)) {
+        link.classList.add("voce-attiva");
+      }
+    });
+  }
+
+  // Esegue all'apertura della pagina e ogni volta che si clicca su un link interno (#...)
+  evidenziaMenuAttivo();
+  window.addEventListener("hashchange", evidenziaMenuAttivo);
+</script>
 
   
   
