@@ -1,26 +1,26 @@
 [
   {
     "snow": false,
-    "details": "Cielo luminoso e assenza totale di precipitazioni nevose.",
+    "details": "tempo soleggiato e nessuna nevicata in corso",
     "localita": "Pescocostanzo",
-    "aggiornamento": "11:20"
+    "aggiornamento": "12:19"
   },
   {
     "snow": false,
-    "details": "Cielo sereno, soleggiato e assenza di neve.",
+    "details": "Tempo soleggiato e assenza totale di neve al suolo.",
     "localita": "Roccaraso",
-    "aggiornamento": "11:20"
+    "aggiornamento": "12:19"
   },
   {
     "snow": false,
-    "details": "Visuale completamente oscurata da fitta nebbia o nubi basse",
+    "details": "Nebbia fitta con visibilità completamente azzerata",
     "localita": "Ovindoli",
-    "aggiornamento": "11:20"
+    "aggiornamento": "12:19"
   },
   {
     "snow": false,
-    "details": "Cielo sereno e soleggiato, nessuna nevicata in corso",
+    "details": "Cielo sereno e soleggiato senza nevicate in corso",
     "localita": "Capracotta",
-    "aggiornamento": "11:21"
+    "aggiornamento": "12:20"
   }
 ]
