@@ -1599,6 +1599,67 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
   </div>
 </div>
 
+<style>
+  nav a.voce-attiva,
+  header a.voce-attiva,
+  .navbar a.voce-attiva,
+  a.voce-attiva {
+    background-color: #0284c7 !important;
+    color: #ffffff !important;
+    box-shadow: inset 0 -3px 0 #38bdf8 !important;
+  }
+</style>
+
+<script>
+  (function() {
+    const linkMenu = document.querySelectorAll("nav a, header a");
+
+    function aggiornaEvidenziazione() {
+      const urlCompleta = window.location.href.toLowerCase();
+      const hashCorrente = window.location.hash.toLowerCase();
+      const percorso = window.location.pathname.toLowerCase();
+
+      linkMenu.forEach(function(link) {
+        const href = link.getAttribute("href");
+        if (!href || href === "#" || link.closest(".dropdown-menu")) return;
+
+        link.classList.remove("voce-attiva");
+        const hrefPulito = href.toLowerCase().replace("./", "");
+
+        // Se c'è un'ancora nell'URL (es. #tabella) evidenzia quel link
+        if (hashCorrente && hrefPulito.endsWith(hashCorrente)) {
+          link.classList.add("voce-attiva");
+        } 
+        // Altrimenti, se siamo nella Home senza ancora specifica, illumina HOME
+        else if (!hashCorrente && (percorso.endsWith("/") || percorso.endsWith("index.html")) && 
+                (hrefPulito === "index.html" || hrefPulito === "./" || hrefPulito === "/" || hrefPulito === "#top")) {
+          link.classList.add("voce-attiva");
+        }
+        // Altrimenti controlla se l'URL della pagina corrisponde al link (es. webcam.html)
+        else if (!hrefPulito.startsWith("#") && hrefPulito.length > 1 && urlCompleta.includes(hrefPulito)) {
+          link.classList.add("voce-attiva");
+        }
+      });
+    }
+
+    // Illumina subito al click sul tasto
+    linkMenu.forEach(function(link) {
+      link.addEventListener("click", function() {
+        if (this.closest(".dropdown-menu")) return;
+        linkMenu.forEach(l => l.classList.remove("voce-attiva"));
+        this.classList.add("voce-attiva");
+      });
+    });
+
+    aggiornaEvidenziazione();
+    window.addEventListener("hashchange", aggiornaEvidenziazione);
+  })();
+</script>
+
+
+
+  
+
 <script>
   (async function() {
     // 1. Previsione 3 giorni Roccaraso
