@@ -58,7 +58,7 @@ with sync_playwright() as p:
             """
 
             ai_response = client.models.generate_content(
-    model="gemini-3.8-flash-preview",
+    model="gemini-3.8-flash",
     contents=[img, prompt]
 )
 
