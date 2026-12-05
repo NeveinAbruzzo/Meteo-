@@ -62,7 +62,7 @@ with sync_playwright() as p:
     contents=[img, prompt]
 )
 
-            )
+            
 
             # Pulisce e salva il risultato della singola località
             testo_pulito = ai_response.text.strip().removeprefix("```json").removesuffix("```").strip()
