@@ -1662,9 +1662,11 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
 
 <script>
   (async function() {
+    const baseApi = "https:" + "https://open-meteo.com";
+
     // 1. Previsione 3 giorni Roccaraso
     try {
-      const resPrev = await fetch("https://open-meteo.com");
+      const resPrev = await fetch(baseApi + "?latitude=41.8486&longitude=14.0789&daily=snowfall_sum&timezone=Europe%2FRome&forecast_days=3");
       const dataPrev = await resPrev.json();
       let totaleNeve = 0;
       let dettagli = [];
@@ -1682,7 +1684,7 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
       }
     } catch (e) { console.error(e); }
 
-    // 2. Altezza neve al suolo (7 chiamate singole in parallelo)
+    // 2. Altezza neve al suolo
     const localita = [
       { nome: "Roccaraso", lat: 41.8486, lon: 14.0789, quota: 1236 },
       { nome: "Pizzalto", lat: 41.8350, lon: 14.0450, quota: 1500 },
@@ -1698,7 +1700,7 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
 
     try {
       const richieste = localita.map(function(loc) {
-        const url = "https://open-meteo.com" + loc.lat + "&longitude=" + loc.lon + "&elevation=" + loc.quota + "&hourly=snow_depth&forecast_days=1&timezone=Europe%2FRome";
+        const url = baseApi + "?latitude=" + loc.lat + "&longitude=" + loc.lon + "&elevation=" + loc.quota + "&hourly=snow_depth&forecast_days=1&timezone=Europe%2FRome";
         return fetch(url).then(function(r) { return r.json(); });
       });
 
@@ -1725,6 +1727,7 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
     }
   })();
 </script>
+
 
 <!-- STILE E LOGICA VOCE DI MENU ATTIVA -->
 <style>
