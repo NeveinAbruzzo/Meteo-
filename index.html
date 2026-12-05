@@ -1556,96 +1556,111 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
   controllaNeveRoccaraso();
   caricaAltezzaNeve();
 </script>
+<!-- STILE COMPATTO PER LE 4 LOCALITÀ (Pescocostanzo, Roccaraso, Ovindoli, Capracotta) -->
+<style>
+  #contenitore-meteo h2, 
+  #contenitore-meteo h3, 
+  #contenitore-meteo strong,
+  .card-meteo h3,
+  .meteo-title {
+    font-size: 13px !important;
+    margin-bottom: 2px !important;
+  }
+  #contenitore-meteo p, 
+  #contenitore-meteo div, 
+  #contenitore-meteo span {
+    font-size: 11.5px !important;
+    line-height: 1.3 !important;
+  }
+</style>
+
+<!-- BOX ALLERTA NEVE ROCCARASO (3 GIORNI) -->
+<div id="alert-neve-roccaraso" style="display: none; background: linear-gradient(90deg, #004e92 0%, #000428 100%); color: #ffffff; padding: 12px 18px; margin: 12px auto; max-width: 1200px; border-radius: 6px; border-left: 6px solid #38bdf8; box-shadow: 0 4px 6px rgba(0,0,0,0.1); font-family: sans-serif; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+  <div style="display: flex; align-items: center; gap: 10px;">
+    <span style="font-size: 22px;">❄️</span>
+    <div>
+      <strong style="font-size: 14px; display: block;">ALLERTA PREVISIONE NEVE – ROCCARASO (PROSSIMI 3 GIORNI)</strong>
+      <span id="testo-alert-neve" style="font-size: 13px; color: #e0f2fe;">Verifica accumuli...</span>
+    </div>
+  </div>
+  <span style="background-color: #38bdf8; color: #0f172a; font-weight: bold; font-size: 11px; padding: 3px 9px; border-radius: 20px; text-transform: uppercase;">
+    Previsione 72h
+  </span>
+</div>
+
+<!-- PANNELLO ALTEZZA NEVE AL SUOLO -->
+<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px 18px; margin: 12px auto; max-width: 1200px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); font-family: sans-serif;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid #f1f5f9; padding-bottom: 6px;">
+    <strong style="color: #004e92; font-size: 14px;">📏 ALTEZZA NEVE AL SUOLO (STIMA IN TEMPO REALE)</strong>
+    <span style="font-size: 11px; color: #64748b;">Dati rilevati per quota</span>
+  </div>
+  <div id="griglia-altezza-neve" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px;">
+    <div style="font-size: 12px; color: #64748b;">Caricamento dati neve...</div>
+  </div>
+</div>
 
 <script>
-  // 1. CONTROLLO PREVISIONE NEVE 3 GIORNI ROCCARASO
-  async function controllaNeveRoccaraso() {
-    const url = "https://open-meteo.com";
-
+  (async function() {
+    // 1. Previsione 3 giorni Roccaraso
     try {
-      const response = await fetch(url);
-      const data = await response.json();
-      
-      const giorni = data.daily.time;
-      const accumuliNeve = data.daily.snowfall_sum;
-      
+      const resPrev = await fetch("https://open-meteo.com");
+      const dataPrev = await resPrev.json();
       let totaleNeve = 0;
-      let dettagliGiorni = [];
-
-      for (let i = 0; i < giorni.length; i++) {
-        if (accumuliNeve[i] > 0) {
-          totaleNeve += accumuliNeve[i];
-          const partiData = giorni[i].split("-");
-          const dataFormattata = `${partiData[2]}/${partiData[1]}`;
-          dettagliGiorni.push(`${dataFormattata}: <b>${accumuliNeve[i]} cm</b>`);
+      let dettagli = [];
+      for (let i = 0; i < dataPrev.daily.time.length; i++) {
+        const cm = dataPrev.daily.snowfall_sum[i];
+        if (cm > 0) {
+          totaleNeve += cm;
+          const p = dataPrev.daily.time[i].split("-");
+          dettagli.push(p[2] + "/" + p[1] + ": <b>" + cm + " cm</b>");
         }
       }
-
-      const alertBox = document.getElementById("alert-neve-roccaraso");
-      const testoAlert = document.getElementById("testo-alert-neve");
-
       if (totaleNeve > 0) {
-        testoAlert.innerHTML = `Previsti complessivamente <b>${totaleNeve.toFixed(1)} cm</b> di neve fresca (${dettagliGiorni.join(" • ")}).`;
-        alertBox.style.display = "flex";
-      } else {
-        alertBox.style.display = "none";
+        document.getElementById("testo-alert-neve").innerHTML = "Previsti complessivamente <b>" + totaleNeve.toFixed(1) + " cm</b> di neve fresca (" + dettagli.join(" • ") + ").";
+        document.getElementById("alert-neve-roccaraso").style.display = "flex";
       }
-    } catch (error) {
-      console.error("Errore nel recupero previsione neve:", error);
-    }
-  }
+    } catch (e) { console.error(e); }
 
-  // 2. ALTEZZA NEVE AL SUOLO PER TUTTE LE LOCALITÀ E PISTE
-  async function caricaAltezzaNeve() {
+    // 2. Altezza neve al suolo (URL diretto senza simboli speciali)
     const localita = [
-      { nome: "Roccaraso (Paese)", lat: 41.8486, lon: 14.0789, quota: 1236 },
-      { nome: "Pizzalto", lat: 41.8350, lon: 14.0450, quota: 1500 },
-      { nome: "Aremogna", lat: 41.8155, lon: 14.0220, quota: 1600 },
-      { nome: "Pallottieri", lat: 41.8080, lon: 14.0150, quota: 1850 },
-      { nome: "Pescocostanzo", lat: 41.8894, lon: 14.0650, quota: 1395 },
-      { nome: "Scanno", lat: 41.9033, lon: 13.8808, quota: 1050 },
-      { nome: "Pescasseroli", lat: 41.8075, lon: 13.7889, quota: 1167 }
+      { nome: "Roccaraso", quota: "1236 m" },
+      { nome: "Pizzalto", quota: "1500 m" },
+      { nome: "Aremogna", quota: "1600 m" },
+      { nome: "Pallottieri", quota: "1850 m" },
+      { nome: "Pescocostanzo", quota: "1395 m" },
+      { nome: "Scanno", quota: "1050 m" },
+      { nome: "Pescasseroli", quota: "1167 m" }
     ];
 
-    const lats = localita.map(l => l.lat).join(",");
-    const lons = localita.map(l => l.lon).join(",");
-    const quote = localita.map(l => l.quota).join(",");
+    const urlDiretto = "https://open-meteo.com";
 
-    const url = `https://open-meteo.com{lats}&longitude=${lons}&elevation=${quote}&current=snow_depth&timezone=Europe%2FRome`;
-
+    const griglia = document.getElementById("griglia-altezza-neve");
     try {
-      const response = await fetch(url);
-      const data = await response.json();
-      
-      const risultati = Array.isArray(data) ? data : [data];
-      const griglia = document.getElementById("griglia-altezza-neve");
-      griglia.innerHTML = "";
+      const resNeve = await fetch(urlDiretto);
+      const dataNeve = await resNeve.json();
+      const risultati = Array.isArray(dataNeve) ? dataNeve : [dataNeve];
+      const ora = new Date().getHours();
 
-      risultati.forEach((item, index) => {
-        const loc = localita[index];
-        const neveMetri = item.current ? item.current.snow_depth : 0;
-        const neveCm = Math.round((neveMetri || 0) * 100);
-        
-        const coloreValore = neveCm > 0 ? "#0284c7" : "#64748b";
-        const sfondoCard = neveCm > 0 ? "#f0f9ff" : "#f8fafc";
+      let htmlCard = "";
+      for (let idx = 0; idx < risultati.length; idx++) {
+        const item = risultati[idx];
+        const loc = localita[idx];
+        const m = (item.hourly && item.hourly.snow_depth && item.hourly.snow_depth[ora]) ? item.hourly.snow_depth[ora] : 0;
+        const cm = Math.round(m * 100);
+        const sfondo = cm > 0 ? "#f0f9ff" : "#f8fafc";
+        const colore = cm > 0 ? "#0284c7" : "#64748b";
 
-        griglia.innerHTML += `
-          <div style="background: ${sfondoCard}; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 12px; text-align: center;">
-            <div style="font-weight: bold; font-size: 13px; color: #1e293b; margin-bottom: 2px;">${loc.nome}</div>
-            <div style="font-size: 11px; color: #64748b; margin-bottom: 6px;">${loc.quota} m s.l.m.</div>
-            <div style="font-size: 18px; font-weight: bold; color: ${coloreValore};">
-              ${neveCm > 0 ? neveCm + " cm" : "0 cm"}
-            </div>
-          </div>
-        `;
-      });
-    } catch (error) {
-      console.error("Errore nel recupero altezza neve:", error);
+        htmlCard += '<div style="background:' + sfondo + '; border:1px solid #e2e8f0; border-radius:5px; padding:8px; text-align:center;">' +
+                      '<div style="font-weight:bold; font-size:12px; color:#1e293b;">' + loc.nome + '</div>' +
+                      '<div style="font-size:10px; color:#64748b; margin-bottom:4px;">' + loc.quota + '</div>' +
+                      '<div style="font-size:16px; font-weight:bold; color:' + colore + ';">' + cm + ' cm</div>' +
+                    '</div>';
+      }
+      griglia.innerHTML = htmlCard;
+    } catch (err) {
+      griglia.innerHTML = '<div style="color:red; font-size:12px;">Errore: ' + err.message + '</div>';
     }
-  }
-
-  controllaNeveRoccaraso();
-  caricaAltezzaNeve();
+  })();
 </script>
 
   
