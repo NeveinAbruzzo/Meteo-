@@ -1460,7 +1460,8 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
 
     // 1. Controllo previsione neve 3 giorni Roccaraso tramite wttr.in (JSON pubblico)
     try {
-      const resPrev = await fetch("https://wttr.in");
+      const resPrev = await fetch("https://wttr.in" + "/Roccaraso?format=j1");
+
       if (resPrev.ok) {
         const dataPrev = await resPrev.json();
         let totaleNeve = 0;
@@ -1475,10 +1476,20 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
             dettagli.push(p[2] + "/" + p[1] + ": <b>" + cm + " cm</b>");
           }
         }
-        if (totaleNeve > 0) {
+                if (totaleNeve > 0) {
           document.getElementById("testo-alert-neve").innerHTML = "Previsti complessivamente <b>" + totaleNeve.toFixed(1) + " cm</b> di neve fresca (" + dettagli.join(" • ") + ").";
           document.getElementById("alert-neve-roccaraso").style.display = "flex";
+        } else {
+          const box = document.getElementById("alert-neve-roccaraso");
+          box.style.background = "#f0f9ff";
+          box.style.borderLeft = "6px solid #0284c7";
+          box.style.color = "#0f172a";
+          const testo = document.getElementById("testo-alert-neve");
+          testo.style.color = "#334155";
+          testo.innerHTML = "Nessuna nevicata prevista a Roccaraso nei prossimi 3 giorni.";
+          box.style.display = "flex";
         }
+
       }
     } catch (e) { console.error(e); }
 
@@ -1633,73 +1644,6 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
 
   
 
-<script>
-  (async function() {
-    const baseApi = "https:" + "https://open-meteo.com";
-
-    // 1. Previsione 3 giorni Roccaraso
-    try {
-      const resPrev = await fetch(baseApi + "?latitude=41.8486&longitude=14.0789&daily=snowfall_sum&timezone=Europe%2FRome&forecast_days=3");
-      const dataPrev = await resPrev.json();
-      let totaleNeve = 0;
-      let dettagli = [];
-      for (let i = 0; i < dataPrev.daily.time.length; i++) {
-        const cm = dataPrev.daily.snowfall_sum[i];
-        if (cm > 0) {
-          totaleNeve += cm;
-          const p = dataPrev.daily.time[i].split("-");
-          dettagli.push(p[2] + "/" + p[1] + ": <b>" + cm + " cm</b>");
-        }
-      }
-      if (totaleNeve > 0) {
-        document.getElementById("testo-alert-neve").innerHTML = "Previsti complessivamente <b>" + totaleNeve.toFixed(1) + " cm</b> di neve fresca (" + dettagli.join(" • ") + ").";
-        document.getElementById("alert-neve-roccaraso").style.display = "flex";
-      }
-    } catch (e) { console.error(e); }
-
-    // 2. Altezza neve al suolo
-    const localita = [
-      { nome: "Roccaraso", lat: 41.8486, lon: 14.0789, quota: 1236 },
-      { nome: "Pizzalto", lat: 41.8350, lon: 14.0450, quota: 1500 },
-      { nome: "Aremogna", lat: 41.8155, lon: 14.0220, quota: 1600 },
-      { nome: "Pallottieri", lat: 41.8080, lon: 14.0150, quota: 1850 },
-      { nome: "Pescocostanzo", lat: 41.8894, lon: 14.0650, quota: 1395 },
-      { nome: "Scanno", lat: 41.9033, lon: 13.8808, quota: 1050 },
-      { nome: "Pescasseroli", lat: 41.8075, lon: 13.7889, quota: 1167 }
-    ];
-
-    const griglia = document.getElementById("griglia-altezza-neve");
-    const ora = new Date().getHours();
-
-    try {
-      const richieste = localita.map(function(loc) {
-        const url = baseApi + "?latitude=" + loc.lat + "&longitude=" + loc.lon + "&elevation=" + loc.quota + "&hourly=snow_depth&forecast_days=1&timezone=Europe%2FRome";
-        return fetch(url).then(function(r) { return r.json(); });
-      });
-
-      const risultati = await Promise.all(richieste);
-      let htmlCard = "";
-
-      for (let idx = 0; idx < risultati.length; idx++) {
-        const item = risultati[idx];
-        const loc = localita[idx];
-        const m = (item.hourly && item.hourly.snow_depth && item.hourly.snow_depth[ora]) ? item.hourly.snow_depth[ora] : 0;
-        const cm = Math.round(m * 100);
-        const sfondo = cm > 0 ? "#f0f9ff" : "#f8fafc";
-        const colore = cm > 0 ? "#0284c7" : "#64748b";
-
-        htmlCard += '<div style="background:' + sfondo + '; border:1px solid #e2e8f0; border-radius:5px; padding:8px; text-align:center;">' +
-                      '<div style="font-weight:bold; font-size:12px; color:#1e293b;">' + loc.nome + '</div>' +
-                      '<div style="font-size:10px; color:#64748b; margin-bottom:4px;">' + loc.quota + ' m</div>' +
-                      '<div style="font-size:16px; font-weight:bold; color:' + colore + ';">' + cm + ' cm</div>' +
-                    '</div>';
-      }
-      griglia.innerHTML = htmlCard;
-    } catch (err) {
-      griglia.innerHTML = '<div style="color:red; font-size:12px;">Errore: ' + err.message + '</div>';
-    }
-  })();
-</script>
 
 
 <!-- STILE E LOGICA VOCE DI MENU ATTIVA -->
