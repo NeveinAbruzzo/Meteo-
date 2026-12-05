@@ -1458,7 +1458,7 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
 <script>
   // 1. CONTROLLO PREVISIONE NEVE 3 GIORNI ROCCARASO
   async function controllaNeveRoccaraso() {
-    const url = "https://open-meteo.com";
+   const url = "https://open-meteo.com" + loc.lat + "&longitude=" + loc.lon + "&elevation=" + loc.quota + "&hourly=snow_depth&forecast_days=1&timezone=Europe%2FRome";
 
     try {
       const response = await fetch(url);
