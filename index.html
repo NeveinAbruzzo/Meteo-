@@ -632,6 +632,9 @@ img.site-logo {
 
 
   
+
+
+  
 </nav>
 
 
@@ -652,7 +655,23 @@ img.site-logo {
 </div>
 
 
+<!-- BOX ALLERTA NEVE ROCCARASO (3 GIORNI) -->
+<div id="alert-neve-roccaraso" style="display: none; background: linear-gradient(90deg, #004e92 0%, #000428 100%); color: #ffffff; padding: 14px 20px; margin: 15px auto; max-width: 1200px; border-radius: 6px; border-left: 6px solid #38bdf8; box-shadow: 0 4px 6px rgba(0,0,0,0.1); font-family: sans-serif; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+  <div style="display: flex; align-items: center; gap: 12px;">
+    <span style="font-size: 24px;">❄️</span>
+    <div>
+      <strong style="font-size: 16px; display: block; letter-spacing: 0.3px;">ALLERTA PREVISIONE NEVE – ROCCARASO (PROSSIMI 3 GIORNI)</strong>
+      <span id="testo-alert-neve" style="font-size: 14px; color: #e0f2fe;">Verifica accumuli in corso...</span>
+    </div>
+  </div>
+  <span style="background-color: #38bdf8; color: #0f172a; font-weight: bold; font-size: 12px; padding: 4px 10px; border-radius: 20px; text-transform: uppercase;">
+    Previsione 72h
+  </span>
+</div>
 
+
+
+  
 
 <!-- Contenitore per le card da status.js -->
 <div id="contenitore-meteo" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; max-width: 1200px; margin: 20px auto; padding: 0 15px;">
@@ -1365,33 +1384,46 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
   </script>
 
 <script>
-        // 1. IMPOSTA LE COORDINATE DELL'AREA (Esempio: Cortina d'Ampezzo)
-        const lat = 46.5405;
-        const lon = 12.1357;
-        const nomeLocalita = "Cortina d'Ampezzo";
+  async function controllaNeveRoccaraso() {
+    const url = "https://open-meteo.com";
 
-        // 2. Chiamata all'API gratuita di Open-Meteo (previsioni a 3 giorni)
-        const url = `https://open-meteo.com{lat}&longitude=${lon}&daily=snowfall_sum&timezone=Europe%2FRome&forecast_days=3`;
+    try {
+      const response = await fetch(url);
+      const data = await response.json();
+      
+      const giorni = data.daily.time;
+      const accumuliNeve = data.daily.snowfall_sum;
+      
+      let totaleNeve = 0;
+      let dettagliGiorni = [];
 
-        fetch(url)
-            .then(response => response.json())
-            .then(data => {
-                // Array con i cm di neve previsti per oggi, domani e dopodomani
-                const neveGiornaliera = data.daily.snowfall_sum; 
-                const date = data.daily.time;
+      for (let i = 0; i < giorni.length; i++) {
+        if (accumuliNeve[i] > 0) {
+          totaleNeve += accumuliNeve[i];
+          const partiData = giorni[i].split("-");
+          const dataFormattata = `${partiData[2]}/${partiData[1]}`;
+          dettagliGiorni.push(`${dataFormattata}: <b>${accumuliNeve[i]} cm</b>`);
+        }
+      }
 
-                // Calcola il totale della neve nei prossimi 3 giorni
-                const totaleNeve = neveGiornaliera.reduce((acc, val) => acc + val, 0);
+      const alertBox = document.getElementById("alert-neve-roccaraso");
+      const testoAlert = document.getElementById("testo-alert-neve");
 
-                // Se è prevista neve (puoi cambiare 0 con es. 2 per avvisare solo sopra i 2 cm)
-                if (totaleNeve > 0) {
-                    const alertBox = document.getElementById('snow-alert');
-                    alertBox.style.display = 'block';
-                    alertBox.innerHTML = `❄️ ALLERTA NEVE (${nomeLocalita}): Previsti circa ${totaleNeve.toFixed(1)} cm di neve nei prossimi 3 giorni!`;
-                }
-            })
-            .catch(error => console.error("Errore nel recupero dati meteo:", error));
-    </script>
+      if (totaleNeve > 0) {
+        testoAlert.innerHTML = `Previsti complessivamente <b>${totaleNeve.toFixed(1)} cm</b> di neve fresca (${dettagliGiorni.join(" • ")}).`;
+        alertBox.style.display = "flex";
+      } else {
+        // Mantiene nascosto il box se non è prevista neve
+        alertBox.style.display = "none";
+      }
+    } catch (error) {
+      console.error("Errore nel recupero dati neve:", error);
+    }
+  }
+
+  controllaNeveRoccaraso();
+</script>
+
   
   
 </body>
