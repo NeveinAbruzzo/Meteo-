@@ -8,7 +8,6 @@ from PIL import Image
 # 1. Definisci qui le tue 5 località
 LOCALITA = [
     {"nome": "Aremogna Pallottieri", "url": "https://www.turismometeo.it/webcam/roccaraso-aremogna-hotel-principessa-giovanna-pallottieri-macchione"},
-    {"nome": "Pescocostanzo", "url": "https://www.skylinewebcams.com/it/webcam/italia/abruzzo/laquila/pescocostanzo.html"},
     {"nome": "Roccaraso", "url": "https://www.turismometeo.it/webcam/roccaraso-largo-luigi-savoia-clinica-dello-sci"},
     {"nome": "Ovindoli", "url": "https://www.skylinewebcams.com/it/webcam/italia/abruzzo/laquila/ovindoli.html"},
     {"nome": "Capracotta", "url": "https://www.turismometeo.it/webcam/capracotta-veduta-skyline-da-hotel-montecampo-is"}
