@@ -1621,27 +1621,29 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
       }
     } catch (e) { console.error(e); }
 
-    // 2. Altezza neve al suolo (URL diretto senza simboli speciali)
+    // 2. Altezza neve al suolo (7 chiamate singole in parallelo)
     const localita = [
-      { nome: "Roccaraso", quota: "1236 m" },
-      { nome: "Pizzalto", quota: "1500 m" },
-      { nome: "Aremogna", quota: "1600 m" },
-      { nome: "Pallottieri", quota: "1850 m" },
-      { nome: "Pescocostanzo", quota: "1395 m" },
-      { nome: "Scanno", quota: "1050 m" },
-      { nome: "Pescasseroli", quota: "1167 m" }
+      { nome: "Roccaraso", lat: 41.8486, lon: 14.0789, quota: 1236 },
+      { nome: "Pizzalto", lat: 41.8350, lon: 14.0450, quota: 1500 },
+      { nome: "Aremogna", lat: 41.8155, lon: 14.0220, quota: 1600 },
+      { nome: "Pallottieri", lat: 41.8080, lon: 14.0150, quota: 1850 },
+      { nome: "Pescocostanzo", lat: 41.8894, lon: 14.0650, quota: 1395 },
+      { nome: "Scanno", lat: 41.9033, lon: 13.8808, quota: 1050 },
+      { nome: "Pescasseroli", lat: 41.8075, lon: 13.7889, quota: 1167 }
     ];
 
-    const urlDiretto = "https://open-meteo.com";
-
     const griglia = document.getElementById("griglia-altezza-neve");
-    try {
-      const resNeve = await fetch(urlDiretto);
-      const dataNeve = await resNeve.json();
-      const risultati = Array.isArray(dataNeve) ? dataNeve : [dataNeve];
-      const ora = new Date().getHours();
+    const ora = new Date().getHours();
 
+    try {
+      const richieste = localita.map(function(loc) {
+        const url = "https://open-meteo.com" + loc.lat + "&longitude=" + loc.lon + "&elevation=" + loc.quota + "&hourly=snow_depth&forecast_days=1&timezone=Europe%2FRome";
+        return fetch(url).then(function(r) { return r.json(); });
+      });
+
+      const risultati = await Promise.all(richieste);
       let htmlCard = "";
+
       for (let idx = 0; idx < risultati.length; idx++) {
         const item = risultati[idx];
         const loc = localita[idx];
@@ -1652,7 +1654,7 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
 
         htmlCard += '<div style="background:' + sfondo + '; border:1px solid #e2e8f0; border-radius:5px; padding:8px; text-align:center;">' +
                       '<div style="font-weight:bold; font-size:12px; color:#1e293b;">' + loc.nome + '</div>' +
-                      '<div style="font-size:10px; color:#64748b; margin-bottom:4px;">' + loc.quota + '</div>' +
+                      '<div style="font-size:10px; color:#64748b; margin-bottom:4px;">' + loc.quota + ' m</div>' +
                       '<div style="font-size:16px; font-weight:bold; color:' + colore + ';">' + cm + ' cm</div>' +
                     '</div>';
       }
@@ -1662,6 +1664,7 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
     }
   })();
 </script>
+
 
   
   
