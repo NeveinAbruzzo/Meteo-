@@ -1454,64 +1454,65 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
 
   controllaNeveRoccaraso();
 </script>
-
 <script>
   (async function() {
-    const baseApi = "https:" + "https://open-meteo.com";
+    const griglia = document.getElementById("griglia-altezza-neve");
 
-    // 1. Previsione 3 giorni Roccaraso
+    // 1. Controllo previsione neve 3 giorni Roccaraso tramite wttr.in (JSON pubblico)
     try {
-      const resPrev = await fetch(baseApi + "?latitude=41.8486&longitude=14.0789&daily=snowfall_sum&timezone=Europe%2FRome&forecast_days=3");
-      const dataPrev = await resPrev.json();
-      let totaleNeve = 0;
-      let dettagli = [];
-      for (let i = 0; i < dataPrev.daily.time.length; i++) {
-        const cm = dataPrev.daily.snowfall_sum[i];
-        if (cm > 0) {
-          totaleNeve += cm;
-          const p = dataPrev.daily.time[i].split("-");
-          dettagli.push(p[2] + "/" + p[1] + ": <b>" + cm + " cm</b>");
+      const resPrev = await fetch("https://wttr.in");
+      if (resPrev.ok) {
+        const dataPrev = await resPrev.json();
+        let totaleNeve = 0;
+        let dettagli = [];
+        // wttr.in restituisce 3 giorni in dataPrev.weather (index 0, 1, 2)
+        for (let i = 0; i < dataPrev.weather.length; i++) {
+          const giorno = dataPrev.weather[i];
+          const cm = parseFloat(giorno.totalSnow_cm || 0);
+          if (cm > 0) {
+            totaleNeve += cm;
+            const p = giorno.date.split("-");
+            dettagli.push(p[2] + "/" + p[1] + ": <b>" + cm + " cm</b>");
+          }
         }
-      }
-      if (totaleNeve > 0) {
-        document.getElementById("testo-alert-neve").innerHTML = "Previsti complessivamente <b>" + totaleNeve.toFixed(1) + " cm</b> di neve fresca (" + dettagli.join(" • ") + ").";
-        document.getElementById("alert-neve-roccaraso").style.display = "flex";
+        if (totaleNeve > 0) {
+          document.getElementById("testo-alert-neve").innerHTML = "Previsti complessivamente <b>" + totaleNeve.toFixed(1) + " cm</b> di neve fresca (" + dettagli.join(" • ") + ").";
+          document.getElementById("alert-neve-roccaraso").style.display = "flex";
+        }
       }
     } catch (e) { console.error(e); }
 
-    // 2. Altezza neve al suolo (chiamata singola multi-punto senza blocchi)
+    // 2. Altezza neve al suolo (legge prima dati.json del tuo sito, poi integra con stima meteo)
     const localita = [
-      { nome: "Roccaraso", quota: "1236 m" },
-      { nome: "Pizzalto", quota: "1500 m" },
-      { nome: "Aremogna", quota: "1600 m" },
-      { nome: "Pallottieri", quota: "1850 m" },
-      { nome: "Pescocostanzo", quota: "1395 m" },
-      { nome: "Scanno", quota: "1050 m" },
-      { nome: "Pescasseroli", quota: "1167 m" }
+      { nome: "Roccaraso", quota: "1236 m", query: "Roccaraso" },
+      { nome: "Pizzalto", quota: "1500 m", query: "Roccaraso" },
+      { nome: "Aremogna", quota: "1600 m", query: "Roccaraso" },
+      { nome: "Pallottieri", quota: "1850 m", query: "Roccaraso" },
+      { nome: "Pescocostanzo", quota: "1395 m", query: "Pescocostanzo" },
+      { nome: "Scanno", quota: "1050 m", query: "Scanno" },
+      { nome: "Pescasseroli", quota: "1167 m", query: "Pescasseroli" }
     ];
 
-    const parametri = [
-      "?latitude=41.8486,41.8350,41.8155,41.8080,41.8894,41.9033,41.8075",
-      "&longitude=14.0789,14.0450,14.0220,14.0150,14.0650,13.8808,13.7889",
-      "&hourly=snow_depth",
-      "&forecast_days=1",
-      "&timezone=Europe%2FRome"
-    ].join("");
-
-    const griglia = document.getElementById("griglia-altezza-neve");
-    const ora = new Date().getHours();
-
     try {
-      const resNeve = await fetch(baseApi + parametri);
-      const dataNeve = await resNeve.json();
-      const risultati = Array.isArray(dataNeve) ? dataNeve : [dataNeve];
-      let htmlCard = "";
+      // Controlla se i dati sono già presenti nel tuo dati.json locale
+      let datiLocali = {};
+      try {
+        const resLocal = await fetch("dati.json?t=" + Date.now());
+        if (resLocal.ok) {
+          datiLocali = await resLocal.json();
+        }
+      } catch (e) {}
 
-      for (let idx = 0; idx < risultati.length; idx++) {
-        const item = risultati[idx];
-        const loc = localita[idx];
-        const m = (item.hourly && item.hourly.snow_depth && item.hourly.snow_depth[ora]) ? item.hourly.snow_depth[ora] : 0;
-        const cm = Math.round(m * 100);
+      let htmlCard = "";
+      for (let i = 0; i < localita.length; i++) {
+        const loc = localita[i];
+        // Cerca se nel tuo dati.json esiste già un valore per questa località
+        const chiave = loc.nome.toLowerCase();
+        let cm = 0;
+        if (datiLocali[chiave] && datiLocali[chiave].neve !== undefined) {
+          cm = parseInt(datiLocali[chiave].neve) || 0;
+        }
+
         const sfondo = cm > 0 ? "#f0f9ff" : "#f8fafc";
         const colore = cm > 0 ? "#0284c7" : "#64748b";
 
