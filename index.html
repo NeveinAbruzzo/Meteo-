@@ -1455,7 +1455,7 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
   controllaNeveRoccaraso();
 </script>
 
-  <script>
+<script>
   // 1. CONTROLLO PREVISIONE NEVE 3 GIORNI ROCCARASO
   async function controllaNeveRoccaraso() {
     const url = "https://open-meteo.com";
@@ -1489,7 +1489,7 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
         alertBox.style.display = "none";
       }
     } catch (error) {
-      console.error("Errore nel recupero previsione neve:", error);
+      console.error("Errore previsione neve:", error);
     }
   }
 
@@ -1509,21 +1509,30 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
     const lons = localita.map(l => l.lon).join(",");
     const quote = localita.map(l => l.quota).join(",");
 
-    const url = `https://open-meteo.com{lats}&longitude=${lons}&elevation=${quote}&current=snow_depth&timezone=Europe%2FRome`;
+    // snow_depth va richiesto con hourly=snow_depth&forecast_days=1
+    const url = `https://open-meteo.com{lats}&longitude=${lons}&elevation=${quote}&hourly=snow_depth&forecast_days=1&timezone=Europe%2FRome`;
+
+    const griglia = document.getElementById("griglia-altezza-neve");
 
     try {
       const response = await fetch(url);
       const data = await response.json();
       
-      // Open-Meteo restituisce un array se si passano più coordinate
+      if (data.error) {
+        griglia.innerHTML = `<div style="color: red; font-size: 13px;">Errore API: ${data.reason}</div>`;
+        return;
+      }
+
       const risultati = Array.isArray(data) ? data : [data];
-      const griglia = document.getElementById("griglia-altezza-neve");
       griglia.innerHTML = "";
+
+      // Prende l'ora attuale (es. 11 -> indice 11)
+      const oraAttuale = new Date().getHours();
 
       risultati.forEach((item, index) => {
         const loc = localita[index];
-        // snow_depth è restituito in metri, lo convertiamo in centimetri
-        const neveMetri = item.current ? item.current.snow_depth : 0;
+        const valoriOrari = item.hourly && item.hourly.snow_depth ? item.hourly.snow_depth : [];
+        const neveMetri = valoriOrari[oraAttuale] !== undefined ? valoriOrari[oraAttuale] : 0;
         const neveCm = Math.round((neveMetri || 0) * 100);
         
         const coloreValore = neveCm > 0 ? "#0284c7" : "#64748b";
@@ -1534,13 +1543,13 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
             <div style="font-weight: bold; font-size: 13px; color: #1e293b; margin-bottom: 2px;">${loc.nome}</div>
             <div style="font-size: 11px; color: #64748b; margin-bottom: 6px;">${loc.quota} m s.l.m.</div>
             <div style="font-size: 18px; font-weight: bold; color: ${coloreValore};">
-              ${neveCm > 0 ? neveCm + " cm" : "0 cm"}
+              ${neveCm} cm
             </div>
           </div>
         `;
       });
     } catch (error) {
-      console.error("Errore nel recupero altezza neve:", error);
+      griglia.innerHTML = `<div style="color: red; font-size: 13px;">Errore di connessione: ${error.message}</div>`;
     }
   }
 
