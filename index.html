@@ -1357,7 +1357,34 @@ document.getElementById("radar-box").innerHTML='<iframe src="https://'+rSub+rPat
     caricaDatiNeve();
   </script>
 
+<script>
+        // 1. IMPOSTA LE COORDINATE DELL'AREA (Esempio: Cortina d'Ampezzo)
+        const lat = 46.5405;
+        const lon = 12.1357;
+        const nomeLocalita = "Cortina d'Ampezzo";
 
+        // 2. Chiamata all'API gratuita di Open-Meteo (previsioni a 3 giorni)
+        const url = `https://open-meteo.com{lat}&longitude=${lon}&daily=snowfall_sum&timezone=Europe%2FRome&forecast_days=3`;
+
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                // Array con i cm di neve previsti per oggi, domani e dopodomani
+                const neveGiornaliera = data.daily.snowfall_sum; 
+                const date = data.daily.time;
+
+                // Calcola il totale della neve nei prossimi 3 giorni
+                const totaleNeve = neveGiornaliera.reduce((acc, val) => acc + val, 0);
+
+                // Se è prevista neve (puoi cambiare 0 con es. 2 per avvisare solo sopra i 2 cm)
+                if (totaleNeve > 0) {
+                    const alertBox = document.getElementById('snow-alert');
+                    alertBox.style.display = 'block';
+                    alertBox.innerHTML = `❄️ ALLERTA NEVE (${nomeLocalita}): Previsti circa ${totaleNeve.toFixed(1)} cm di neve nei prossimi 3 giorni!`;
+                }
+            })
+            .catch(error => console.error("Errore nel recupero dati meteo:", error));
+    </script>
   
   
 </body>
